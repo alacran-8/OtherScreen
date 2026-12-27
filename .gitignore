@@ -1,0 +1,13 @@
+.orkestra/
+target/
+src-tauri/target/
+src-tauri/gen/
+node_modules/
+gen/
+*.pdb
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*

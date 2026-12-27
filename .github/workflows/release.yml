@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Rust araç zincirini kur
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo önbelleği
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Testleri çalıştır
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Release sürümünü derle
+        working-directory: src-tauri
+        run: cargo build --release --locked
+
+      - name: Çalıştırılabilir dosyayı hazırla
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "src-tauri/target/release/otherscreen.exe" "dist/otherscreen-windows-x64.exe"
+          Get-FileHash "dist/otherscreen-windows-x64.exe" -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  otherscreen-windows-x64.exe" } |
+            Set-Content -Encoding utf8 "dist/SHA256SUMS.txt"
+
+      - name: GitHub Release yayımla
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/otherscreen-windows-x64.exe
+            dist/SHA256SUMS.txt

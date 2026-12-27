@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="tr" data-theme="gece">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OtherScreen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="wallpaper" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <main id="dashboardGrid" class="bento-grid">
+      <!-- 1. Saat, Tarih ve Hava -->
+      <section class="card card-clock" data-widget="clock" tabindex="0" aria-label="Saat, tarih ve hava durumu">
+        <div class="clock-head">
+          <button type="button" class="date-row" id="dateBtn" aria-expanded="false" aria-controls="calendar" title="Takvim">
+            <span id="dateText" class="date-text">--</span>
+            <span id="weekText" class="week-pill">--</span>
+          </button>
+          <div class="focus" role="group" aria-label="Odak sayacı">
+            <div class="focus-part" id="focusPick">
+              <span class="focus-label" id="focusLabel">Odak</span>
+              <button type="button" class="focus-rest" id="focusRestBtn" hidden></button>
+              <button type="button" data-min="15">15</button>
+              <button type="button" data-min="25">25</button>
+              <button type="button" data-min="50">50</button>
+            </div>
+            <div class="focus-part" id="focusRun" hidden>
+              <span class="focus-label" id="focusRestLabel" hidden>Mola</span>
+              <strong class="focus-time mono-num" id="focusTime">25:00</strong>
+              <button type="button" class="focus-btn" id="focusPauseBtn"></button>
+              <button type="button" class="focus-btn" id="focusStopBtn" title="Odağı bitir" aria-label="Odağı bitir"><span class="btn-icon" data-icon="close"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="clock-main">
+          <div class="clock-display" id="clockDisplay" aria-live="off">
+            <span class="digit-slot" data-digit="0">0</span>
+            <span class="digit-slot" data-digit="1">0</span>
+            <span class="clock-sep" aria-hidden="true">:</span>
+            <span class="digit-slot" data-digit="2">0</span>
+            <span class="digit-slot" data-digit="3">0</span>
+            <span class="clock-seconds" id="clockSeconds">00</span>
+          </div>
+          <div class="calendar" id="calendar" role="group" aria-label="Takvim" hidden>
+            <div class="cal-bar">
+              <button type="button" class="cal-title" id="calTitle" title="Bu aya dön"></button>
+              <span class="cal-focus" id="calFocus" hidden></span>
+              <button type="button" class="cal-step" id="calPrev" title="Önceki ay" aria-label="Önceki ay"><span class="btn-icon" data-icon="back"></span></button>
+              <button type="button" class="cal-step" id="calNext" title="Sonraki ay" aria-label="Sonraki ay"><span class="btn-icon" data-icon="forward"></span></button>
+            </div>
+            <table class="cal-grid">
+              <thead><tr id="calHead"></tr></thead>
+              <tbody id="calBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <button type="button" class="weather-hours" id="weatherHours" title="Günlük tahmin" hidden></button>
+
+        <div class="weather-strip" aria-label="Hava durumu">
+          <button type="button" class="weather-main" id="weatherBtn" aria-expanded="false" aria-controls="weatherHours" title="Tahmini göster">
+            <span class="weather-icon-wrap" id="weatherIcon" aria-hidden="true"></span>
+            <span id="weatherTemp" class="weather-temp">--°</span>
+            <span class="weather-meta">
+              <span id="weatherSky" class="weather-sky">Hava yükleniyor</span>
+              <span id="weatherDetails" class="weather-details">--</span>
+            </span>
+          </button>
+          <button type="button" class="city-chip" id="cityQuickBtn" title="Şehri değiştir" hidden>
+            <span class="btn-icon" data-icon="pin"></span>
+            <span id="cityName">İstanbul</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Sistem -->
+      <section class="card card-system" data-widget="system" tabindex="0" aria-label="Sistem kullanımı">
+        <div class="card-head">
+          <h2>Sistem</h2>
+          <button type="button" class="filter-chip" id="topAppsBtn" aria-pressed="false" title="Ağ, disk ve en çok yoran uygulamalar">Ayrıntı</button>
+          <div class="net-inline" aria-label="Ağ hızı">
+            <span class="net-chip" title="İndirme hızı">
+              <span class="net-ico net-down" data-icon="arrowDown"></span>
+              <span id="netDown" class="mono-num">0 KB/s</span>
+            </span>
+            <span class="net-chip" title="Yükleme hızı">
+              <span class="net-ico net-up" data-icon="arrowUp"></span>
+              <span id="netUp" class="mono-num">0 KB/s</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric metric-cpu">
+            <span class="metric-label">İşlemci</span>
+            <span class="metric-value pct mono-num" id="cpuPct">0</span>
+            <div class="meter"><div class="meter-fill" id="cpuMeter"></div></div>
+            <span class="metric-sub" id="cpuSub">Yük</span>
+          </div>
+          <div class="metric metric-gpu" id="gpuMetric" hidden>
+            <span class="metric-label">Grafik</span>
+            <span class="metric-value pct mono-num" id="gpuPct">0</span>
+            <div class="meter"><div class="meter-fill" id="gpuMeter"></div></div>
+            <span class="metric-sub" id="gpuSub">Yük</span>
+          </div>
+          <div class="metric metric-ram">
+            <span class="metric-label">Bellek</span>
+            <span class="metric-value pct mono-num" id="ramPct">0</span>
+            <div class="meter"><div class="meter-fill" id="ramMeter"></div></div>
+            <span class="metric-sub mono-num" id="ramSub">-- / -- GB</span>
+          </div>
+          <div class="metric metric-disk" id="diskMetric" hidden>
+            <span class="metric-label">Disk</span>
+            <span class="metric-value pct mono-num" id="diskPct">0</span>
+            <div class="meter"><div class="meter-fill" id="diskMeter"></div></div>
+            <span class="metric-sub mono-num" id="diskSub">-- GB boş</span>
+          </div>
+        </div>
+
+        <svg class="system-chart" id="systemChart" viewBox="0 0 300 68" preserveAspectRatio="none" role="img" aria-label="Son dakikaların işlemci ve ekran kartı grafiği">
+          <defs><linearGradient id="gradLineCpu" gradientUnits="userSpaceOnUse" x1="0" x2="300"><stop class="stop-cpu" offset="0" stop-opacity="0"></stop><stop class="stop-cpu" offset="0.45"></stop></linearGradient><linearGradient id="gradLineGpu" gradientUnits="userSpaceOnUse" x1="0" x2="300"><stop class="stop-gpu" offset="0" stop-opacity="0"></stop><stop class="stop-gpu" offset="0.6" stop-opacity="0.75"></stop></linearGradient><linearGradient id="gradArea" x1="1" y1="0" x2="0.55" y2="1"><stop class="stop-cpu" offset="0" stop-opacity="0.42"></stop><stop class="stop-cpu" offset="1" stop-opacity="0"></stop></linearGradient></defs>
+          <path class="chart-area-cpu" id="cpuAreaPath" d=""></path>
+          <path class="chart-line chart-line-gpu" id="gpuLinePath" d=""></path>
+          <path class="chart-line chart-line-cpu" id="cpuLinePath" d=""></path>
+        </svg>
+        <div class="top-apps" id="topApps" role="list" aria-label="Bilgisayarı en çok yoran uygulamalar" hidden></div>
+      </section>
+
+      <!-- 3. Claude Kullanımı -->
+      <section class="card card-claude" data-widget="claude" tabindex="0" aria-label="Claude Code token kullanımı">
+        <div class="card-head">
+          <h2>Claude kullanımı</h2>
+          <button type="button" class="filter-chip" id="claudeMoreBtn" aria-pressed="false" title="Bugün, 7 gün, önbellek ve modeller">Ayrıntı</button>
+          <span class="pill-subtle" id="claudeCachePill" title="Son 7 günde önbellekten okunan token">Önbellek: --</span>
+        </div>
+
+        <div class="claude-limits" id="claudeLimits" hidden>
+          <div class="claude-hero">
+            <div class="claude-big pct mono-num" id="limitNow">0</div>
+            <div class="claude-hero-meta">
+              <span class="limit-name">5 saatlik hak kaldı</span>
+              <span id="limitNowReset"></span>
+              <span id="limitNowPace" hidden></span>
+            </div>
+          </div>
+          <div class="limit-bar"><span id="limitNowBar"></span></div>
+          <div class="limit-week">
+            <span id="limitWeekName">Haftalık</span>
+            <div class="limit-bar"><span id="limitWeekBar"></span></div>
+            <strong class="mono-num" id="limitWeek"></strong>
+          </div>
+        </div>
+
+        <ul class="claude-live" id="claudeLive" aria-label="Çalışan Claude oturumları" hidden></ul>
+
+        <div class="claude-hero" id="claudeTokens">
+          <div class="claude-big mono-num" id="claudeFiveHours">--</div>
+          <div class="claude-hero-meta">
+            <span class="claude-hero-caption">son 5 saat token</span>
+            <div class="claude-mini-stats">
+              <span>Bugün <strong id="claudeToday" class="mono-num">--</strong></span>
+              <span>7 gün <strong id="claudeWeek" class="mono-num">--</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="daily-chart" id="claudeDailyChart" role="img" aria-label="Son 7 günlük token dağılımı"></div>
+
+        <div class="model-stack" id="claudeStack" aria-hidden="true"></div>
+        <ul class="model-list" id="claudeModels" aria-label="Modele göre dağılım"></ul>
+      </section>
+
+      <!-- 4. Medya -->
+      <section class="card card-media is-idle" data-widget="media" tabindex="0" aria-label="Çalan medya">
+        <canvas class="media-aura" id="mediaAura" width="48" height="36" aria-hidden="true"></canvas>
+        <div class="beat-light" id="beatLight" aria-hidden="true"></div>
+        <div class="media-layout">
+          <div class="cover-frame" id="coverFrame">
+            <div id="mediaCoverFallback" class="cover-fallback" aria-hidden="true"></div>
+          </div>
+          <div class="media-info">
+            <span class="media-state-pill" id="mediaStatePill">Hazır</span>
+            <div id="mediaTitle" class="media-title">Bir şey çalmıyor</div>
+            <div id="mediaArtist" class="media-artist">Oynatıcı bekleniyor</div>
+            <div id="mediaAlbum" class="media-album"></div>
+            <p class="lyric-now" id="lyricNow"></p>
+            <p class="lyric-next" id="lyricNext"></p>
+          </div>
+
+          <div class="media-progress">
+            <div class="progress-track" role="slider" aria-disabled="true" tabindex="-1" aria-label="Parça ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mediaProgressRole">
+              <div class="progress-clip"><div class="progress-fill" id="mediaProgressFill"></div></div>
+            </div>
+            <div class="progress-times mono-num">
+              <span id="mediaElapsed">0:00</span>
+              <span id="mediaDuration">0:00</span>
+            </div>
+          </div>
+
+          <div class="mixer" id="mixer" role="group" aria-label="Uygulama sesleri" hidden></div>
+
+          <div class="media-controls">
+            <button type="button" class="media-btn" id="mediaPrevBtn" data-media="prev" aria-label="Önceki parça" title="Önceki">
+              <span class="btn-icon" data-icon="prev"></span>
+            </button>
+            <button type="button" class="media-btn media-btn-primary" id="mediaToggleBtn" data-media="toggle" aria-label="Oynat veya durdur" title="Oynat / Durdur">
+              <span class="btn-icon" id="mediaToggleIcon" data-icon="play"></span>
+            </button>
+            <button type="button" class="media-btn" id="mediaNextBtn" data-media="next" aria-label="Sonraki parça" title="Sonraki">
+              <span class="btn-icon" data-icon="next"></span>
+            </button>
+            <button type="button" class="media-btn media-btn-small media-lyrics" id="lyricsBtn" aria-pressed="false" aria-label="Şarkı sözleri" title="Şarkı sözlerini göster (lrclib.net)">
+              <span class="btn-icon" data-icon="lyrics"></span>
+            </button>
+          </div>
+          <div class="media-volume">
+            <button type="button" class="media-btn media-btn-small" id="speakerBtn" disabled></button>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" aria-label="Ses düzeyi" disabled>
+            <button type="button" class="media-btn media-btn-small" id="micBtn" hidden></button>
+            <button type="button" class="media-btn media-btn-small media-mixer" id="mixerBtn" aria-pressed="false" aria-label="Uygulama sesleri" title="Uygulama sesleri">
+              <span class="btn-icon" data-icon="mixer"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Görevler ve Notlar -->
+      <section class="card card-tasks" data-widget="tasks" tabindex="0" aria-label="Görevler ve notlar">
+        <div class="card-head">
+          <h2>Görevler ve notlar</h2>
+          <span class="pill-subtle" id="todoCounter">0 aktif</span>
+        </div>
+
+        <div class="tasks-split">
+          <div class="tasks-pane">
+            <form id="todoForm" class="todo-form">
+              <input id="todoInput" type="text" maxlength="160" autocomplete="off" aria-label="Yeni görev" placeholder="Yeni görev, örn. 18:30 toplantı">
+              <button type="submit" class="btn-accent btn-square" title="Görev ekle" aria-label="Görev ekle">
+                <span class="btn-icon" data-icon="plus"></span>
+              </button>
+            </form>
+            <ul id="todoList" class="todo-list" aria-label="Görev listesi"></ul>
+          </div>
+
+          <div class="note-pane">
+            <div class="note-head">
+              <label for="noteInput">Hızlı Not</label>
+              <span class="note-status" id="noteStatus">Otomatik kayıt</span>
+            </div>
+            <textarea id="noteInput" placeholder="Notlarını buraya yaz, kendiliğinden saklanır..." spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Mesajlar -->
+      <section class="card card-inbox" data-widget="discord" tabindex="0" aria-label="Mesajlar">
+        <div class="card-head">
+          <h2>Mesajlar</h2>
+          <button type="button" class="filter-chip" id="inboxFilterBtn" aria-pressed="false" title="Yalnız Discord mesajlarını göster">Discord</button>
+        </div>
+        <p class="guild-line" id="guildLine" hidden></p>
+        <ul class="inbox-list" id="inboxList" aria-label="Mesajlar" hidden></ul>
+        <div class="inbox-empty" id="inboxEmpty">
+          <p id="inboxEmptyText"></p>
+          <button type="button" class="btn-ghost" id="inboxAllowBtn" hidden>İzin ver</button>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn-ghost" id="dockDiscordBtn">
+            <span class="btn-icon" data-icon="discord"></span>
+            <span>Discord'u panele al</span>
+          </button>
+          <button type="button" class="btn-ghost btn-square" id="pickWindowBtn" title="Başka bir pencereyi panele al" aria-label="Başka bir pencereyi panele al">
+            <span class="btn-icon" data-icon="window"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sahne: gerçek pencere stageSlot'un üstüne oturur -->
+      <section class="card card-stage" id="stage" aria-labelledby="stageTitle" hidden>
+        <div class="card-head">
+          <h2 id="stageTitle"></h2>
+          <button type="button" class="btn-ghost" id="stageBackBtn">Geri bırak</button>
+        </div>
+        <div class="stage-slot" id="stageSlot"><p id="stageStatus" role="status"></p></div>
+      </section>
+
+      <div id="emptyDashboardNotice" class="empty-dashboard" hidden>
+        <p>Tüm bileşenler kapalı. Ayarlardan görünür bileşenleri açabilirsin.</p>
+        <button type="button" class="btn-accent" id="openSettingsFromEmpty">Ayarları Aç</button>
+      </div>
+    </main>
+
+    <header class="dockbar" id="dockbar" aria-label="Araç çubuğu">
+      <span class="bar-status" id="statusBadge" role="status"></span>
+      <nav class="dock" id="dock" aria-label="Uygulamalar"></nav>
+      <div class="bar-actions">
+        <button type="button" class="icon-btn" id="searchBtn" title="Hızlı arama (Ctrl+K)" aria-label="Hızlı arama" aria-haspopup="dialog">
+          <span class="btn-icon" data-icon="search"></span>
+        </button>
+        <button type="button" class="icon-btn" id="nightBtn" title="Ekranı karart" aria-label="Ekranı karart">
+          <span class="btn-icon" data-icon="moon"></span>
+        </button>
+        <button type="button" class="icon-btn" id="themeCycleBtn" aria-label="Temayı değiştir">
+          <span class="btn-icon" data-icon="palette"></span>
+        </button>
+        <button type="button" class="icon-btn" id="settingsBtn" title="Ayarlar (Ctrl+,)" aria-label="Ayarları aç" aria-haspopup="dialog" aria-controls="settingsDrawer">
+          <span class="btn-icon" data-icon="settings"></span>
+        </button>
+        <button type="button" class="icon-btn" id="hideBtn" title="Sistem tepsisine gizle" aria-label="Sistem tepsisine gizle">
+          <span class="btn-icon" data-icon="minimize"></span>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <!-- Gece kipi -->
+  <div id="night" class="night" hidden>
+    <div class="night-clock mono-num" id="nightClock"></div>
+    <p class="night-song" id="nightSong"></p>
+  </div>
+
+  <!-- Hızlı arama -->
+  <div id="searchBox" class="search-box" role="dialog" aria-label="Hızlı arama" hidden>
+    <input id="searchInput" type="text" maxlength="200" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="searchList" aria-label="Hızlı arama" placeholder="Uygulama, komut, görev, hesap ya da web">
+    <ul id="searchList" class="search-list" role="listbox" aria-label="Sonuçlar"></ul>
+  </div>
+
+  <!-- Ayarlar Çekmecesi -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="settingsDrawer" class="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 id="settingsTitle">Ayarlar</h2>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Ayarları kapat">
+        <span class="btn-icon" data-icon="close"></span>
+      </button>
+    </div>
+
+    <div class="tabs" id="settingsTabs" role="tablist" aria-label="Ayar bölümleri">
+      <button type="button" role="tab" data-show="look" aria-controls="settingsBody">Görünüm</button>
+      <button type="button" role="tab" data-show="links" aria-controls="settingsBody">Bağlantılar</button>
+      <button type="button" role="tab" data-show="system" aria-controls="settingsBody">Sistem</button>
+    </div>
+
+    <div class="drawer-body" id="settingsBody" role="tabpanel">
+      <div class="setting-group" data-tab="look">
+        <h3>Tema</h3>
+        <div class="theme-grid" id="themeGrid" role="radiogroup" aria-label="Tema seçimi"></div>
+      </div>
+
+      <div class="setting-group" data-tab="look">
+        <h3>Duvar Kâğıdı</h3>
+        <div class="button-row">
+          <button type="button" class="btn-ghost" id="photoPickBtn">Fotoğraf seç</button>
+          <button type="button" class="btn-ghost" id="photoClearBtn" hidden>Kaldır</button>
+          <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+        <p class="setting-hint" id="photoHint">Kendi fotoğrafın camın arkasında görünür. Bilgisayarından çıkmaz.</p>
+      </div>
+
+      <div class="setting-group" data-tab="links">
+        <h3>Uygulama Kısayolları</h3>
+        <div class="chosen-apps" id="dockChosen"></div>
+        <input id="dockSearch" type="text" maxlength="60" autocomplete="off" aria-label="Uygulama ara" placeholder="Uygulama ara">
+        <div class="app-results" id="dockResults"></div>
+        <p class="setting-hint" id="dockHint" aria-live="polite">Eklemek için uygulamanın adını yaz.</p>
+      </div>
+
+      <div class="setting-group" data-tab="links">
+        <h3>Hava Durumu Şehri</h3>
+        <form id="citySettingsForm" class="inline-form">
+          <input id="citySettingsInput" type="text" maxlength="64" autocomplete="off" aria-label="Şehir adı" placeholder="Örn. İstanbul, Ankara, İzmir">
+          <button type="submit" class="btn-accent">Kaydet</button>
+        </form>
+        <p class="setting-hint" id="citySettingsHint">Open-Meteo kullanılır, API anahtarı gerekmez.</p>
+        <label class="field-label" for="unitsSelect">Birimler</label>
+        <select id="unitsSelect">
+          <option value="metric">Santigrat, km/s</option>
+          <option value="imperial">Fahrenayt, mil/sa</option>
+        </select>
+      </div>
+
+      <div class="setting-group" data-tab="links">
+        <h3>Discord Sunucusu (isteğe bağlı)</h3>
+        <form id="discordSettingsForm" class="inline-form">
+          <input id="discordSettingsInput" type="text" inputmode="numeric" maxlength="22" autocomplete="off" aria-label="Discord sunucu kimliği" placeholder="15-22 haneli sunucu kimliği">
+          <button type="submit" class="btn-accent">Bağla</button>
+        </form>
+        <p class="setting-hint" id="discordSettingsHint">Sunucu ayarlarından "Widget" açık olmalıdır. Boş bırakıp kaydetmek bağlantıyı kaldırır.</p>
+      </div>
+
+      <div class="setting-group" data-tab="system">
+        <h3>Monitör ve Pencere</h3>
+        <label class="field-label" for="monitorSelect">Hedef ekran</label>
+        <select id="monitorSelect" aria-label="Hedef monitör">
+          <option value="auto">Otomatik (ikincil monitör)</option>
+        </select>
+        <p class="setting-hint" id="monitorHint">İkincil monitör varsa kenarlıksız tam ekran, tek monitörde normal pencere açılır.</p>
+      </div>
+
+      <div class="setting-group" data-tab="system">
+        <h3>Sistem ve Hareket</h3>
+        <label class="switch-row">
+          <span>Windows ile başlat</span>
+          <input type="checkbox" id="autostartToggle">
+        </label>
+        <label class="switch-row">
+          <span>Müziğe tepki ver</span>
+          <input type="checkbox" id="beatToggle">
+        </label>
+        <label class="switch-row">
+          <span>Yağmuru ve karı camda göster</span>
+          <input type="checkbox" id="glassWeatherToggle">
+        </label>
+        <label class="switch-row">
+          <span>Oyun sırasında geri çekil</span>
+          <input type="checkbox" id="gameToggle">
+        </label>
+        <p class="setting-hint">Tam ekran bir uygulama açılınca panel işlemciyi ve ekran kartını oyuna bırakır. Ctrl + Alt + F7 paneli oyundan çıkmadan gizler ya da gösterir.</p>
+        <label class="switch-row">
+          <span>Geceleri karart</span>
+          <input type="checkbox" id="nightToggle">
+        </label>
+        <div class="time-row">
+          <input type="time" id="nightFrom" aria-label="Gece kipi başlangıcı" required>
+          <input type="time" id="nightTo" aria-label="Gece kipi bitişi" required>
+        </div>
+        <p class="setting-hint">Bu saatlerde panele 5 dakika dokunmazsan yalnız saat ve çalan müzik kısık ışıkta kalır. Tıklayınca ya da bir tuşa basınca açılır.</p>
+        <label class="switch-row">
+          <span>Animasyonları kapat</span>
+          <input type="checkbox" id="reducedMotionToggle">
+        </label>
+        <p class="setting-hint" id="usageHint"></p>
+      </div>
+
+      <div class="setting-group" data-tab="look">
+        <h3>Dil</h3>
+        <select id="langSelect" aria-label="Dil">
+          <option value="tr">Türkçe</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="setting-group" data-tab="look">
+        <h3>Görünür Bileşenler</h3>
+        <div class="widget-toggles" id="widgetToggles"></div>
+      </div>
+
+      <div class="setting-group" data-tab="look">
+        <h3>Yerleşim</h3>
+        <p class="setting-hint">Bir kartı basılı tutup sürükleyerek yerini değiştir. Klavyede: kartı seç, Alt + sol veya sağ ok.</p>
+        <button type="button" class="btn-ghost" id="resetOrderBtn">İlk düzene dön</button>
+      </div>
+
+      <div class="setting-group" data-tab="system">
+        <h3>Yedek</h3>
+        <div class="button-row">
+          <button type="button" class="btn-ghost" id="backupSaveBtn">Yedek al</button>
+          <button type="button" class="btn-ghost" id="backupPickBtn">Yedek seç</button>
+          <button type="button" class="btn-accent" id="backupApplyBtn" hidden>Geri yükle</button>
+          <input type="file" id="backupInput" accept=".json,application/json" hidden>
+        </div>
+        <p class="setting-hint" id="backupHint" role="status">Görevler, not, ayarlar, kısayollar ve odak geçmişi tek dosyaya yazılır. Fotoğraf girmez.</p>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -4,9 +4,9 @@ A light, open source dashboard for your second monitor on Windows. Built with Ta
 
 [Türkçe](README.tr.md)
 
-![OtherScreen with the Night theme and sample data](docs/screenshot.png)
+![OtherScreen with sample data: adding a task, starting a focus session, dragging a card and switching themes](docs/demo-en.webp)
 
-[See it move](docs/demo.webp) (short clip, Turkish interface)
+[Full size screenshot](docs/screenshot.png)
 
 ## Download
 
@@ -76,6 +76,10 @@ There is no telemetry and no tracking. This is everything the app reads, and whe
 | Search text | Your browser | Only when you choose the Google search option. |
 
 The content security policy limits requests from the interface to the Open-Meteo, LRCLIB and Discord addresses above.
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

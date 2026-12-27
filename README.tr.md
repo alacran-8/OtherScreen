@@ -87,6 +87,10 @@ OtherScreen telemetri, analiz veya üçüncü parti izleme içermez. Veri akış
 
 İçerik Güvenlik Politikası (CSP), ağ isteklerini yalnızca yukarıdaki Open-Meteo, LRCLIB ve Discord adresleriyle sınırlar.
 
+## Katkı
+
+Fikir, hata bildirimi ve PR gönderebilirsin. Önce [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bak (İngilizce).
+
 ## Lisans
 
 [MIT](LICENSE)

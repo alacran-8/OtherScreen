@@ -8,6 +8,18 @@
 
 ![OtherScreen, Gece teması](docs/screenshot.png)
 
+## İndir
+
+[OtherScreen'i Windows için indir](https://github.com/alacran-8/OtherScreen/releases/latest/download/otherscreen-windows-x64.exe) (yaklaşık 4 MB, 64 bit)
+
+Tek dosyadır, kurulum gerekmez: çalıştır, sonra Ayarlar'dan ekranı, temayı, şehri ve birimleri seç. WebView2 yüklü Windows 10 ya da 11 gerekir.
+
+Dosya henüz imzalı değil, bu yüzden Windows SmartScreen bilinmeyen yayıncı uyarısı gösterebilir. Devam etmek istersen **Ek bilgi**, ardından **Yine de çalıştır** seçeneğine bas. Önce dosyayı [sürüm sayfasındaki](https://github.com/alacran-8/OtherScreen/releases/latest) `SHA256SUMS.txt` ile karşılaştırabilirsin:
+
+```powershell
+Get-FileHash .\otherscreen-windows-x64.exe
+```
+
 ## Özellikler
 
 - **Discord'u Panele Al**: Mesajlar kartındaki tek düğme gerçek Discord penceresini panelin içindeki boşluğa sığdırır, kapalıysa açar. Panel taşınınca o da taşınır, geri düğmesi onu eski yerine bırakır. Yazışma ve aramalar Discord'un kendisinde sürer; aynı yolla başka bir pencere de alınabilir.

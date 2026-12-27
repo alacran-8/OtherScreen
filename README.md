@@ -8,6 +8,18 @@ A light, open source dashboard for your second monitor on Windows. Built with Ta
 
 [See it move](docs/demo.webp) (short clip, Turkish interface)
 
+## Download
+
+[Download OtherScreen for Windows](https://github.com/alacran-8/OtherScreen/releases/latest/download/otherscreen-windows-x64.exe) (about 4 MB, 64-bit)
+
+It is a single file with no installer: run it, then pick the monitor, theme, city and units in Settings. You need Windows 10 or 11 with the WebView2 runtime.
+
+The file is not code signed yet, so Windows SmartScreen may warn about an unknown publisher. If you want to go on, choose **More info**, then **Run anyway**. You can compare the file with `SHA256SUMS.txt` on the [releases page](https://github.com/alacran-8/OtherScreen/releases/latest) first:
+
+```powershell
+Get-FileHash .\otherscreen-windows-x64.exe
+```
+
 ## Features
 
 - **Bring Discord into the panel**: one button fits the real Discord window into a slot inside the panel, launching it if needed. It follows the panel when you move it and goes back to its old place when you are done. Chats and calls stay in Discord itself, and any other window can be docked the same way.

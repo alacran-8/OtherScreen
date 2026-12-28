@@ -11,6 +11,7 @@ const load = (name) => import(new URL(`modules/${name}.js`, src));
 const { daylight, setSun } = await load('wallpaper');
 const { nextRain, glassWeather } = await load('weather');
 const { runsOutAt } = await load('claude');
+const { calculate } = await load('calc');
 
 const at = (h, m = 0) => new Date(2026, 11, 27, h, m);
 
@@ -42,6 +43,32 @@ test('hak bu hızla biterse bitiş anı bulunur', () => {
   const hour = 3_600_000;
   assert.equal(runsOutAt({ used: 50, resetsAt: 4 * hour }, 5 * hour, 0), hour);
   assert.equal(runsOutAt({ used: 10, resetsAt: hour }, 5 * hour, 0), null);
+});
+
+test('calculator respects precedence and parentheses', () => {
+  for (const [expression, expected] of [
+    ['2+3*4', 14], ['(2+3)*4', 20], ['12/(2*(1+2))', 2],
+    ['8/4/2', 1], ['10-3-2', 5], ['2 * -3', -6],
+  ]) assert.equal(calculate(expression), expected, expression);
+});
+
+test('calculator accepts decimal separators and arithmetic symbols', () => {
+  for (const [expression, expected] of [
+    ['1.5+2.25', 3.75], ['1,5+2,25', 3.75], ['0,1+0.2', 0.3],
+    ['.5*2', 1], ['5 × 3', 15], ['12 ÷ 4', 3],
+  ]) assert.equal(calculate(expression), expected, expression);
+});
+
+test('calculator handles postfix percentages', () => {
+  for (const [expression, expected] of [
+    ['200*15%', 30], ['(25+25)%', 0.5], ['10+20%', 10.2], ['0%', 0],
+  ]) assert.equal(calculate(expression), expected, expression);
+});
+
+test('calculator rejects invalid or non-finite expressions', () => {
+  for (const expression of [
+    'plain text', '', '42', '5/0', '0/0', '(2+3', '2+3)', '2+', '2**3',
+  ]) assert.equal(calculate(expression), null, expression);
 });
 
 test('ekrandaki her Türkçe metnin İngilizcesi var', () => {
